@@ -1,0 +1,13 @@
+{
+  "name": "gtm-mock-generator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local UI to configure and generate the IMC checkout mock-data snippet you paste into the staging page's DevTools console.",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=14"
+  }
+}

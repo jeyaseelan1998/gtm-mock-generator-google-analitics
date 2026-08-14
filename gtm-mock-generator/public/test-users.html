@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GTM Test User Purchase Script</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>GTM Test User Purchase Script</h1>
+    <p class="sub">
+      Declare the <strong>mix of outcomes</strong> you want — how many transactions succeed, fail at
+      payment, and abandon at each funnel step — then copy the snippet and run it in the
+      <strong>staging page's DevTools console</strong>. Events carry no user identity or membership
+      fields, just anonymous ecommerce data.
+    </p>
+    <nav class="topnav">
+      <a href="test-users.html" class="active">Test User Purchase Script</a>
+      <a href="guides.html">Guides</a>
+    </nav>
+  </header>
+
+  <main>
+    <form id="cfg" autocomplete="off">
+      <section class="card">
+        <h2>Run settings</h2>
+
+        <label class="field">
+          <span>Custom test_run tag (optional)</span>
+          <input type="text" id="TEST_RUN_TAG" placeholder="auto: test_users_2026-07-27" />
+          <small>Leave blank to auto-generate <code>test_users_&lt;today's date&gt;</code>, useful for excluding this data in GA4 later.</small>
+        </label>
+
+        <div class="grid2">
+          <label class="field">
+            <span>Min step delay (ms)</span>
+            <input type="number" id="MIN_STEP_DELAY_MS" min="0" value="300" />
+          </label>
+          <label class="field">
+            <span>Max step delay (ms)</span>
+            <input type="number" id="MAX_STEP_DELAY_MS" min="0" value="900" />
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Products — include, quantity, tax &amp; shipping per item</h2>
+        <p class="note">
+          Uncheck a product to drop it from the round-robin pool entirely. Qty sets how many units
+          of that item are in the cart (scales <code>value</code> as price &times; quantity).
+          Shipping defaults match the real per-item costs; tax defaults to 0 — edit either to
+          override what that product sends on its ecommerce events. Shipping only applies once a
+          product's value here is above 0; the postage line item is added automatically.
+        </p>
+        <div class="product-rows" id="productRows"></div>
+      </section>
+
+      <section class="card">
+        <h2>Outcomes</h2>
+
+        <div class="grid2">
+          <label class="field">
+            <span>Completed purchases</span>
+            <input type="number" id="SUCCESS_COUNT" min="0" value="8" />
+            <small>Full funnel through <code>view_payment_success</code>.</small>
+          </label>
+          <label class="field">
+            <span>Payment failures</span>
+            <input type="number" id="FAILURE_COUNT" min="0" value="2" />
+            <small>Full funnel, then the failure URL opens in a new tab.</small>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Failure URL</span>
+          <input type="text" id="FAILURE_URL" value="https://staging.cfauk.org/PaymentErrors/TransactionError" />
+          <small>Must match the GTM trigger URL. Ignored when failures is 0.</small>
+        </label>
+
+        <div class="field">
+          <span>Abandoned transactions — how many stop after each step</span>
+          <div class="steps" id="abandonSteps">
+            <label class="step">
+              <em>1. view_add_learning_materials</em>
+              <input type="number" id="ABANDON_0" min="0" value="0" />
+            </label>
+            <label class="step">
+              <em>2. view_your_details</em>
+              <input type="number" id="ABANDON_1" min="0" value="0" />
+            </label>
+            <label class="step">
+              <em>3. view_survey_questions</em>
+              <input type="number" id="ABANDON_2" min="0" value="0" />
+            </label>
+            <label class="step">
+              <em>4. view_checkout_summary</em>
+              <input type="number" id="ABANDON_3" min="0" value="0" />
+            </label>
+            <label class="step">
+              <em>5. view_payment_details</em>
+              <input type="number" id="ABANDON_4" min="0" value="0" />
+            </label>
+          </div>
+          <small>A transaction abandoning at step N fires steps 1&ndash;N, then stops — no success, no failure.</small>
+        </div>
+
+        <div class="field">
+          <span>Skipped steps — how often each optional step is bypassed</span>
+          <div class="steps">
+            <label class="step">
+              <em>1. view_add_learning_materials</em>
+              <input type="number" id="SKIP_ADD_MATERIALS_PCT" min="0" max="100" value="0" />
+            </label>
+            <label class="step">
+              <em>3. view_survey_questions</em>
+              <input type="number" id="SKIP_SURVEY_PCT" min="0" max="100" value="0" />
+            </label>
+          </div>
+          <small>
+            Percentage of transactions that bypass the step. The remaining steps still fire in
+            strict order — skipping never reorders the funnel. A step is never skipped for a
+            transaction that abandons at it, since it has to reach that step to abandon there.
+          </small>
+        </div>
+
+        <label class="inline">
+          <input type="checkbox" id="SHUFFLE" />
+          Shuffle the order transactions run in (does not affect step order within a transaction)
+        </label>
+
+        <p class="totals" id="totals"></p>
+      </section>
+    </form>
+
+    <section class="card output">
+      <div class="output-head">
+        <h2>Snippet</h2>
+        <div class="actions">
+          <button type="button" id="copySnippet" class="primary">Copy console snippet</button>
+          <button type="button" id="copyBookmarklet">Copy bookmarklet</button>
+        </div>
+      </div>
+      <p id="status" class="status" aria-live="polite"></p>
+      <textarea id="snippet" readonly spellcheck="false"></textarea>
+    </section>
+
+    <section class="card help">
+      <h2>How to use</h2>
+      <ol>
+        <li>Open the staging checkout page (GTM container loaded). Turn on GTM Preview if you want to verify.</li>
+        <li>Set your outcome mix, then click <strong>Copy console snippet</strong>.</li>
+        <li>DevTools → Console → paste → Enter. Products are assigned round-robin across the 8 items, so coverage stays even however many transactions you run.</li>
+        <li>If you configured failures, <strong>allow pop-ups for the origin</strong> — each failure opens the failure URL in a new tab, and the browser will silently block them otherwise.</li>
+        <li>Re-run any time — each run gets its own <code>test_run</code> tag.</li>
+      </ol>
+    </section>
+  </main>
+
+  <script src="test-users.js"></script>
+</body>
+</html>

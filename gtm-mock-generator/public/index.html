@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GTM Checkout Mock Generator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>GTM Checkout Mock Generator</h1>
+    <p class="sub">Configure the IMC checkout mock, then copy a snippet to paste into the <strong>staging page's DevTools console</strong>. Duplicate user indices are avoided automatically via the page's <code>localStorage</code>.</p>
+    <p class="sub"><a href="test-users.html">&rarr; Test one fixed user id through every product (one-item-at-a-time)</a></p>
+  </header>
+
+  <main>
+    <form id="cfg" autocomplete="off">
+      <section class="card">
+        <h2>Batch</h2>
+
+        <label class="field">
+          <span>Failure URL</span>
+          <input type="text" id="FAILURE_URL" value="https://staging.cfauk.org/PaymentErrors/TransactionError" />
+          <small>Where forced payment failures open (must match the GTM trigger URL).</small>
+        </label>
+
+        <label class="field">
+          <span>Users per run (NUM_USERS)</span>
+          <input type="number" id="NUM_USERS" min="1" value="5" />
+          <small>Keep small (e.g. 5) to verify events land before scaling up.</small>
+        </label>
+
+        <div class="field">
+          <span>Start index</span>
+          <label class="inline">
+            <input type="checkbox" id="AUTO_START" checked />
+            Auto-continue where the page left off (recommended)
+          </label>
+          <input type="number" id="START_INDEX" min="1" value="1" disabled />
+          <small>When auto is on, the snippet reads the last completed index from the page and continues after it — no duplicates across sessions.</small>
+        </div>
+
+        <div class="field">
+          <span>User identity</span>
+          <label class="inline">
+            <input type="checkbox" id="SEND_USER_ID" checked />
+            Send user_id + user_properties.hashed_user_id (setUser)
+          </label>
+          <small>Your GA4 reporting identity is Blended (User ID first), so this unifies events per user. Uncheck to skip it entirely.</small>
+        </div>
+
+        <label class="field" id="prefixField">
+          <span>User ID prefix</span>
+          <input type="text" id="USER_ID_PREFIX" value="9" />
+          <small>Generated IDs are <code>prefix + 6-digit index + 3 random digits</code>. Use a distinctive prefix so test users are easy to spot and won't collide with real customer IDs.</small>
+        </label>
+
+        <label class="field">
+          <span>Custom test_run tag (optional)</span>
+          <input type="text" id="TEST_RUN_TAG" placeholder="auto: console_<timestamp>" />
+          <small>Leave blank to auto-generate a unique tag at paste time.</small>
+        </label>
+
+        <label class="inline danger">
+          <input type="checkbox" id="RESET_PROGRESS" />
+          Reset saved progress (start clean from index 1 / your start index)
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>Per-user ranges</h2>
+        <div class="grid2">
+          <label class="field">
+            <span>Min transactions</span>
+            <input type="number" id="MIN_TXNS_PER_USER" min="1" value="5" />
+          </label>
+          <label class="field">
+            <span>Max transactions</span>
+            <input type="number" id="MAX_TXNS_PER_USER" min="1" value="10" />
+          </label>
+          <label class="field">
+            <span>Min failures / user</span>
+            <input type="number" id="MIN_FAILURES_PER_USER" min="0" value="2" />
+          </label>
+          <label class="field">
+            <span>&nbsp;</span>
+            <small class="note">Failures are capped at the transaction count.</small>
+          </label>
+          <label class="field">
+            <span>Min cart items</span>
+            <input type="number" id="MIN_CART_ITEMS" min="1" value="1" />
+          </label>
+          <label class="field">
+            <span>Max cart items</span>
+            <input type="number" id="MAX_CART_ITEMS" min="1" value="3" />
+          </label>
+          <label class="field">
+            <span>Min step delay (ms)</span>
+            <input type="number" id="MIN_STEP_DELAY_MS" min="0" value="300" />
+          </label>
+          <label class="field">
+            <span>Max step delay (ms)</span>
+            <input type="number" id="MAX_STEP_DELAY_MS" min="0" value="900" />
+          </label>
+        </div>
+      </section>
+    </form>
+
+    <section class="card output">
+      <div class="output-head">
+        <h2>Snippet</h2>
+        <div class="actions">
+          <button type="button" id="copySnippet" class="primary">Copy console snippet</button>
+          <button type="button" id="copyBookmarklet">Copy bookmarklet</button>
+        </div>
+      </div>
+      <p id="status" class="status" aria-live="polite"></p>
+      <textarea id="snippet" readonly spellcheck="false"></textarea>
+    </section>
+
+    <section class="card help">
+      <h2>How to use</h2>
+      <ol>
+        <li>Open the staging checkout page (GTM container loaded). Turn on GTM Preview if you want to verify.</li>
+        <li>Allow pop-ups for the site (forced failures open a new tab via <code>window.open</code>).</li>
+        <li><strong>Console snippet:</strong> open DevTools → Console, paste, press Enter.</li>
+        <li><strong>Bookmarklet:</strong> create a new bookmark, paste the copied text as the URL, then click it while on the page.</li>
+        <li>Re-run any time — it auto-continues from the last completed user index, so no duplicate users. The <code>test_run</code> tag printed at the end lets you exclude this data in GA4 later.</li>
+      </ol>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

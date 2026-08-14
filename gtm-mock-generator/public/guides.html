@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Guides</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="wide">
+  <header>
+    <h1>Guides</h1>
+    <p class="sub">Reference docs for the IMC checkout instrumentation, rendered from the markdown in <code>public/guides/</code>.</p>
+    <nav class="topnav">
+      <a href="test-users.html">Test User Purchase Script</a>
+      <a href="guides.html" class="active">Guides</a>
+    </nav>
+  </header>
+
+  <main class="guide-layout">
+    <aside class="card sidebar">
+      <h2>Available guides</h2>
+      <div id="guideList" class="guide-list"></div>
+      <div id="toc" class="toc"></div>
+    </aside>
+
+    <section class="card">
+      <div class="output-head">
+        <h2>Document</h2>
+        <div class="actions" id="docActions" hidden>
+          <a class="btn" id="rawLink" href="#" target="_blank" rel="noopener">View raw markdown</a>
+        </div>
+      </div>
+      <article id="doc" class="md-body"></article>
+    </section>
+  </main>
+
+  <script src="markdown.js"></script>
+  <script src="guides.js"></script>
+</body>
+</html>
